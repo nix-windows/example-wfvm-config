@@ -1,0 +1,2 @@
+# what nix-build links to the built configuration
+result*
