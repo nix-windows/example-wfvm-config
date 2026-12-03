@@ -4,16 +4,26 @@
 # set up by hand moves here bit by bit, harmless parts first. Apply with:
 #   nix-build configuration.nix, then <out>\bin\wfvm-activate.cmd
 let
-  wfvm = import ../wfvm/wfvm {
-    repkgs = ../repkgs;
+  # the checkouts it is built from; rooted at the current drive, as this config is shared and so
+  # no longer sits next to them
+  wfvm = import /Users/jcericson/wfvm/wfvm {
+    repkgs = /Users/jcericson/repkgs;
     system = "x86_64-windows";
   };
 in
 wfvm.inSitu {
   layers = [
-    # what repkgs needs of Nix
-    (wfvm.layers.nix-conf "experimental-features = nix-command ca-derivations dynamic-derivations recursive-nix")
-    # claude, git's tools and the release Nix were put here by hand
-    (wfvm.layers.user-path [ "%USERPROFILE%\\.local\\bin" ])
+    # what repkgs needs of Nix, and profiles in Nix's state directory, as on Unix with XDG base
+    # directories, rather than ~\.nix-profile
+    (wfvm.layers.nix-conf ''
+      experimental-features = nix-command ca-derivations dynamic-derivations recursive-nix
+      use-xdg-base-directories = true
+    '')
+    # claude, git's tools and the release Nix were put here by hand; the user profile's bin
+    # where use-xdg-base-directories puts it
+    (wfvm.layers.user-path [
+      "%USERPROFILE%\\.local\\bin"
+      "%LOCALAPPDATA%\\nix\\state\\profile\\bin"
+    ])
   ];
 }
