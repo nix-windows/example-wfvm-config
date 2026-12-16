@@ -2,15 +2,9 @@
   description = "WFVM configuration of the shared Windows machine on EC2";
 
   inputs = {
-    repkgs = {
-      url = "github:repkgs-org/repkgs/windows-slop-fixes";
-      flake = false;
-    };
-    wfvm = {
-      url = "github:obsidiansystems/wfvm/repkgs";
-      # the config's repkgs, not the one WFVM's lock pins, so layers and packages are one build
-      inputs.repkgs.follows = "repkgs";
-    };
+    wfvm.url = "github:obsidiansystems/wfvm/repkgs";
+    # WFVM's repkgs, so layers and packages here are one build
+    repkgs.follows = "wfvm/repkgs";
   };
 
   outputs =
