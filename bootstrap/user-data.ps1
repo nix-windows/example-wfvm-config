@@ -23,13 +23,18 @@ function Step($what) { "== $(Get-Date -Format s) $what" }
 
 $bin = "C:\Program Files\Nix\bin"
 Step "bootstrap Nix from $bootstrap"
+# downloaded here rather than by msiexec, with retries: this early in the first boot the network
+# is sometimes not up yet, and msiexec just fails with 1619 (cannot open the package)
+$file = "$env:TEMP\nix-bootstrap" + [IO.Path]::GetExtension($bootstrap)
+foreach ($try in 1..10) {
+  try { Invoke-WebRequest -UseBasicParsing -Uri $bootstrap -OutFile $file; break }
+  catch { if ($try -eq 10) { throw }; "download failed ($_), retrying"; Start-Sleep 15 }
+}
 if ($bootstrap -like "*.zip") {
-  $zip = "$env:TEMP\nix-bootstrap.zip"
-  Invoke-WebRequest -UseBasicParsing -Uri $bootstrap -OutFile $zip
   New-Item -ItemType Directory -Force $bin | Out-Null
-  Expand-Archive -Path $zip -DestinationPath $bin -Force
+  Expand-Archive -Path $file -DestinationPath $bin -Force
 } else {
-  $p = Start-Process msiexec.exe -Wait -PassThru -ArgumentList "/i", $bootstrap, "/qn", "/l*v", "C:\ProgramData\nix-install.log"
+  $p = Start-Process msiexec.exe -Wait -PassThru -ArgumentList "/i", $file, "/qn", "/l*v", "C:\ProgramData\nix-install.log"
   if ($p.ExitCode -ne 0) { throw "msiexec exited with $($p.ExitCode); see C:\ProgramData\nix-install.log" }
 }
 $nix = "$bin\nix.exe"
