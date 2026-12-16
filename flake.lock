@@ -31,11 +31,11 @@
         "repkgs": "repkgs"
       },
       "locked": {
-        "lastModified": 1797450340,
-        "narHash": "sha256-oYS2kCrxbBXYh2Ldd7Zt/je4kLxb7GZjocPL/0vuEik=",
+        "lastModified": 1797450660,
+        "narHash": "sha256-sqLymUXq6ir862ye7PL36wj/kCwWRmDPUn0o+DKPK7U=",
         "owner": "obsidiansystems",
         "repo": "wfvm",
-        "rev": "ea519888f6197479aa7c4159ef81b3d5b9ee2ef0",
+        "rev": "f91b38d3c31fbb96115349d7772d5716ff9149a6",
         "type": "github"
       },
       "original": {
