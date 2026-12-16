@@ -18,7 +18,7 @@ rev=${2:-$(git -C "$(dirname "$0")/.." rev-parse HEAD)}
 : "${INSTANCE_TYPE:=c7i.4xlarge}"
 : "${DISK_GB:=300}"
 # the bootstrap Nix: a zip of Nix and its DLLs, or an MSI installing them to Program Files
-: "${BOOTSTRAP:=https://github.com/obsidiansystems/nix/releases/download/nix-bootstrap-windows-provisional-1/nix-bootstrap-windows.zip}"
+: "${BOOTSTRAP:=https://github.com/obsidiansystems/nix/releases/download/nix-bootstrap-msi-windows-provisional-1/nix-bootstrap-x86_64.msi}"
 # extra nix.conf lines for the bootstrap build, e.g. substituters
 : "${EXTRA_NIX_CONF:=}"
 # a stock Windows Server 2025 AMI, as AWS publishes it
