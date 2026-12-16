@@ -52,6 +52,11 @@ wfvm.inSitu {
     wfvm.layers.nix-daemon
     # off for build speed, for now: Defender scans every file and program a build touches
     (wfvm.layers.defender-realtime false)
+    # administrators elevate without a prompt; local administrators' network logons filtered
+    (wfvm.layers.uac {
+      ConsentPromptBehaviorAdmin = 0;
+      LocalAccountTokenFilterPolicy = 0;
+    })
     # who may log in, as an administrator, by key
     (wfvm.layers.users {
       jcericson = {
