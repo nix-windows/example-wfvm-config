@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Launch a fresh Windows Server instance that sets itself up from this configuration: Nix from
-# the provisional MSI, then this flake at a fixed revision (user-data.ps1). Follow it through
-# SSM: watch.sh.
+# a bootstrap Nix (zip or MSI), then this flake at a fixed revision (user-data.ps1).
+# Follow it through SSM: watch.sh.
 #
 #   bootstrap/launch.sh <name> [<rev>]
 #
@@ -17,8 +17,9 @@ rev=${2:-$(git -C "$(dirname "$0")/.." rev-parse HEAD)}
 : "${BESIDE:?set BESIDE to an instance whose subnet, security group and instance profile to use}"
 : "${INSTANCE_TYPE:=c7i.4xlarge}"
 : "${DISK_GB:=300}"
-: "${MSI:=https://github.com/obsidiansystems/nix/releases/download/nix-msi-windows-provisional-1/nix-2.35.2-x86_64.msi}"
-# extra nix.conf lines, e.g. substituters
+# the bootstrap Nix: a zip of Nix and its DLLs, or an MSI installing them to Program Files
+: "${BOOTSTRAP:=https://github.com/obsidiansystems/nix/releases/download/nix-bootstrap-windows-provisional-1/nix-bootstrap-windows.zip}"
+# extra nix.conf lines for the bootstrap build, e.g. substituters
 : "${EXTRA_NIX_CONF:=}"
 # a stock Windows Server 2025 AMI, as AWS publishes it
 : "${AMI:=$(aws ssm get-parameter --name /aws/service/ami-windows-latest/Windows_Server-2025-English-Full-Base --query Parameter.Value --output text)}"
@@ -33,7 +34,7 @@ read -r subnet sg profile <<<"$(aws ec2 describe-instances --instance-ids "$BESI
 
 userdata=$(mktemp)
 trap 'rm -f "$userdata"' EXIT
-sed -e "s|@msi@|$MSI|" -e "s|@rev@|$rev|" "$(dirname "$0")/user-data.ps1" |
+sed -e "s|@bootstrap@|$BOOTSTRAP|" -e "s|@rev@|$rev|" "$(dirname "$0")/user-data.ps1" |
   awk -v conf="$EXTRA_NIX_CONF" '{ if ($0 == "@extraNixConf@") print conf; else print }' >"$userdata"
 
 aws ec2 run-instances \

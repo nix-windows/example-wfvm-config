@@ -1,41 +1,43 @@
 <powershell>
 # First boot of a stock Windows Server instance, as SYSTEM (EC2Launch v2 runs this user data
-# once): install Nix from the provisional MSI, build this configuration from GitHub at a fixed
-# revision, and apply it. Everything goes to C:\ProgramData\wfvm-bootstrap.log, which SSM can
-# read (`Get-Content C:\ProgramData\wfvm-bootstrap.log -Tail 50`). launch.sh fills in the
-# @...@ values.
+# once): unpack a bootstrap Nix into C:\Program Files\Nix\bin (from a zip or the MSI), build
+# this configuration from GitHub at a fixed revision with it, and apply it. The bootstrap Nix
+# is used by full path and configured on its command line; the configuration then writes the
+# machine's nix.conf and puts the store's own Nix on PATH. Everything goes to
+# C:\ProgramData\wfvm-bootstrap.log, which SSM can read
+# (`Get-Content C:\ProgramData\wfvm-bootstrap.log -Tail 50`). launch.sh fills in the @...@
+# values.
 $ErrorActionPreference = "Stop"
 $log = "C:\ProgramData\wfvm-bootstrap.log"
 Start-Transcript -Path $log -Append | Out-Null
 
-$msi = "@msi@"
+$bootstrap = "@bootstrap@"
 $config = "github:nix-windows/example-wfvm-config/@rev@"
-$extraConf = @'
+# extra Nix settings for the bootstrap build (substituters, say), as nix.conf lines
+$env:NIX_CONFIG = @'
+experimental-features = nix-command flakes ca-derivations dynamic-derivations recursive-nix
 @extraNixConf@
 '@
 
 function Step($what) { "== $(Get-Date -Format s) $what" }
 
-Step "installing Nix from $msi"
-$p = Start-Process msiexec.exe -Wait -PassThru -ArgumentList "/i", $msi, "/qn", "/l*v", "C:\ProgramData\nix-install.log"
-if ($p.ExitCode -ne 0) { throw "msiexec exited with $($p.ExitCode); see C:\ProgramData\nix-install.log" }
-
-# Nix from its store path rather than the default profile's bin: the profile's nix.exe is a
-# symlink to a launcher, which before repkgs' launcher fix (41f24be) cannot find its record
-# from a profile. Also, this process started before the MSI put that bin on the machine PATH
-$nix = Get-ChildItem C:\ProgramData\nix\store -Directory |
-  Where-Object { $_.Name -match '^[0-9a-z]{32}-nix$' -and (Test-Path "$($_.FullName)\bin\nix.exe") } |
-  Select-Object -First 1 | ForEach-Object { "$($_.FullName)\bin\nix.exe" }
-if (-not $nix) { throw "no nix in the store after the MSI" }
-& $nix --version
-
-if ($extraConf.Trim()) {
-  Step "extra nix.conf (substituters)"
-  Add-Content -Path "C:\ProgramData\nix\conf\nix.conf" -Value $extraConf
+$bin = "C:\Program Files\Nix\bin"
+Step "bootstrap Nix from $bootstrap"
+if ($bootstrap -like "*.zip") {
+  $zip = "$env:TEMP\nix-bootstrap.zip"
+  Invoke-WebRequest -UseBasicParsing -Uri $bootstrap -OutFile $zip
+  New-Item -ItemType Directory -Force $bin | Out-Null
+  Expand-Archive -Path $zip -DestinationPath $bin -Force
+} else {
+  $p = Start-Process msiexec.exe -Wait -PassThru -ArgumentList "/i", $bootstrap, "/qn", "/l*v", "C:\ProgramData\nix-install.log"
+  if ($p.ExitCode -ne 0) { throw "msiexec exited with $($p.ExitCode); see C:\ProgramData\nix-install.log" }
 }
+$nix = "$bin\nix.exe"
+& $nix --version
+if ($LASTEXITCODE -ne 0) { throw "the bootstrap Nix does not run" }
 
 Step "building $config"
-& $nix --extra-experimental-features "nix-command flakes" build $config --cores 0 -L -o C:\ProgramData\wfvm-current
+& $nix build $config --cores 0 -L -o C:\ProgramData\wfvm-current
 if ($LASTEXITCODE -ne 0) { throw "nix build exited with $LASTEXITCODE" }
 
 Step "activating"
