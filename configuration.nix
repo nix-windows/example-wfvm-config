@@ -24,12 +24,14 @@ let
     );
 in
 wfvm.system {
+
   # what repkgs needs of Nix, and profiles in Nix's state directory, as on Unix with XDG base
   # directories, rather than ~\.nix-profile
   nix.conf = ''
     experimental-features = nix-command ca-derivations dynamic-derivations recursive-nix
     use-xdg-base-directories = true
   '';
+
   # software for every user, in the shared profile, whose bin leads the machine PATH: git,
   # busybox-w32 for the sh git runs, and Nix itself, built natively by repkgs
   environment.systemPackages = [
@@ -37,6 +39,7 @@ wfvm.system {
     repkgs.busybox-w32
     repkgs.nix
   ];
+
   # who may log in, as an administrator, by key. Nothing of jcericson's own in their profile
   # (everything is in the shared one), whose bin is on their PATH; and the bin where claude, git's
   # tools and the release Nix were put by hand
@@ -46,17 +49,22 @@ wfvm.system {
     packages = [ ];
     path = [ "%USERPROFILE%\\.local\\bin" ];
   };
+
   # the compile cache every repkgs build uses, from boot on
   jigd.enable = true;
+
   # the Nix daemon for the machine's store, ready for `store = daemon`
   nix-daemon.enable = true;
+
   # off for build speed, for now: Defender scans every file and program a build touches
   defender.realtime = false;
+
   # administrators elevate without a prompt; local administrators' network logons filtered
   registry."HKLM:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\System" = {
     ConsentPromptBehaviorAdmin = 0;
     LocalAccountTokenFilterPolicy = 0;
   };
+
   # repkgs' sshd on port 22, in place of Windows' own (stopped and disabled, not removed)
   disabledServices = [ "sshd" ];
   sshd.enable = true;
