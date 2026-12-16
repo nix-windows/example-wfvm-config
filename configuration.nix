@@ -33,7 +33,7 @@ wfvm.inSitu {
     wfvm.layers.nix-daemon
     # off for build speed, for now: Defender scans every file and program a build touches
     (wfvm.layers.defender-realtime false)
-    # repkgs' sshd, beside Windows' own on 22 while it is tried out
-    (wfvm.layers.sshd { port = 2222; })
+    # repkgs' sshd on port 22, in place of Windows' own (stopped and disabled, not removed)
+    (wfvm.layers.sshd { replaceSystem = true; })
   ];
 }
