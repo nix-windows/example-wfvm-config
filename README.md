@@ -49,4 +49,6 @@ set up for. Its user data unpacks a bootstrap Nix into `C:\Program Files\Nix\bin
 configuration at the given revision and activates it, logging to
 `C:\ProgramData\wfvm-bootstrap.log`. `watch.sh` follows that log through SSM, without SSH.
 
-Without a substituter, the first build compiles everything from repkgs' seed, which takes hours.
+By default the bootstrap substitutes from the existing machine's binary cache (an S3 bucket
+readable only from its VPC); without it, the first build compiles everything from repkgs' seed,
+which takes hours.

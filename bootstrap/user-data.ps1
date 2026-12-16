@@ -36,11 +36,16 @@ $nix = "$bin\nix.exe"
 & $nix --version
 if ($LASTEXITCODE -ne 0) { throw "the bootstrap Nix does not run" }
 
+# Defender's real-time scanning of every file a build writes makes building many times slower;
+# the configuration keeps it off from here on
+Step "Defender real-time protection off"
+Set-MpPreference -DisableRealtimeMonitoring $true
+
 Step "building $config"
 # through the pipeline, so the transcript gets Nix's build log; stderr lines are records, which
 # "Stop" would make fatal
 $ErrorActionPreference = "Continue"
-& $nix build $config --cores 0 -L -o C:\ProgramData\wfvm-current 2>&1 | ForEach-Object { "$_" }
+& $nix build $config --cores 0 --max-jobs auto -L -o C:\ProgramData\wfvm-current 2>&1 | ForEach-Object { "$_" }
 $ErrorActionPreference = "Stop"
 if ($LASTEXITCODE -ne 0) { throw "nix build exited with $LASTEXITCODE" }
 
