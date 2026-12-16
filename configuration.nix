@@ -3,7 +3,8 @@
 # of WFVM, so it lives here rather than in WFVM's repository, like NixOS' /etc/nixos. What was
 # set up by hand moves here bit by bit, harmless parts first. Apply with:
 #   nix build github:nix-windows/example-wfvm-config, then result\bin\wfvm-activate.cmd
-# WFVM and repkgs come from flake.nix's inputs, so a bare machine needs only Nix to apply it
+# (`-DryRun` first, to see what it would change). WFVM and repkgs come from flake.nix's inputs,
+# so a bare machine needs only Nix to apply it
 { wfvm, repkgs }:
 
 let
@@ -22,51 +23,41 @@ let
       )
     );
 in
-wfvm.inSitu {
-  layers = [
-    # what repkgs needs of Nix, and profiles in Nix's state directory, as on Unix with XDG base
-    # directories, rather than ~\.nix-profile
-    (wfvm.layers.nix-conf ''
-      experimental-features = nix-command ca-derivations dynamic-derivations recursive-nix
-      use-xdg-base-directories = true
-    '')
-    # claude, git's tools and the release Nix were put here by hand; the user profile's bin
-    # where use-xdg-base-directories puts it
-    (wfvm.layers.user-path [
-      "%USERPROFILE%\\.local\\bin"
-      "%LOCALAPPDATA%\\nix\\state\\profile\\bin"
-    ])
-    # software for every user, in the shared profile, whose bin leads the machine PATH: git,
-    # busybox-w32 for the sh git runs, and Nix itself, built natively by repkgs
-    (wfvm.layers.system-packages [
-      repkgs.git
-      repkgs.busybox-w32
-      repkgs.nix
-    ])
-    (wfvm.layers.machine-path [ "%ProgramData%\\nix\\var\\nix\\profiles\\default\\bin" ])
-    # the compile cache every repkgs build uses, from boot on
-    wfvm.layers.jigd
-    # the Nix daemon for the machine's store, ready for `store = daemon`
-    wfvm.layers.nix-daemon
-    # off for build speed, for now: Defender scans every file and program a build touches
-    (wfvm.layers.defender-realtime false)
-    # administrators elevate without a prompt; local administrators' network logons filtered
-    (wfvm.layers.uac {
-      ConsentPromptBehaviorAdmin = 0;
-      LocalAccountTokenFilterPolicy = 0;
-    })
-    # who may log in, as an administrator, by key
-    (wfvm.layers.users {
-      jcericson = {
-        admin = true;
-        keys = githubKeys "Ericson2314" "0x0iq5p8w9caki1vz22sp0hymhid8hmmmm66i8z6laacd4hj2dqw";
-      };
-    })
-    # nothing of jcericson's own: everything is in the shared profile. After `users`, which
-    # makes the account
-    (wfvm.layers.user-packages "jcericson" [ ])
-    # repkgs' sshd on port 22, in place of Windows' own (stopped and disabled, not removed)
-    (wfvm.layers.disable-service "sshd")
-    (wfvm.layers.sshd { })
+wfvm.system {
+  # what repkgs needs of Nix, and profiles in Nix's state directory, as on Unix with XDG base
+  # directories, rather than ~\.nix-profile
+  nix.conf = ''
+    experimental-features = nix-command ca-derivations dynamic-derivations recursive-nix
+    use-xdg-base-directories = true
+  '';
+  # software for every user, in the shared profile, whose bin leads the machine PATH: git,
+  # busybox-w32 for the sh git runs, and Nix itself, built natively by repkgs
+  environment.systemPackages = [
+    repkgs.git
+    repkgs.busybox-w32
+    repkgs.nix
   ];
+  # who may log in, as an administrator, by key. Nothing of jcericson's own in their profile
+  # (everything is in the shared one), whose bin is on their PATH; and the bin where claude, git's
+  # tools and the release Nix were put by hand
+  users.jcericson = {
+    admin = true;
+    keys = githubKeys "Ericson2314" "0x0iq5p8w9caki1vz22sp0hymhid8hmmmm66i8z6laacd4hj2dqw";
+    packages = [ ];
+    path = [ "%USERPROFILE%\\.local\\bin" ];
+  };
+  # the compile cache every repkgs build uses, from boot on
+  jigd.enable = true;
+  # the Nix daemon for the machine's store, ready for `store = daemon`
+  nix-daemon.enable = true;
+  # off for build speed, for now: Defender scans every file and program a build touches
+  defender.realtime = false;
+  # administrators elevate without a prompt; local administrators' network logons filtered
+  registry."HKLM:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\System" = {
+    ConsentPromptBehaviorAdmin = 0;
+    LocalAccountTokenFilterPolicy = 0;
+  };
+  # repkgs' sshd on port 22, in place of Windows' own (stopped and disabled, not removed)
+  disabledServices = [ "sshd" ];
+  sshd.enable = true;
 }
