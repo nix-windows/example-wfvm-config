@@ -43,8 +43,6 @@ wfvm.inSitu {
       repkgs.busybox-w32
       repkgs.nix
     ])
-    # nothing of jcericson's own: everything is in the shared profile
-    (wfvm.layers.user-packages "jcericson" [ ])
     (wfvm.layers.machine-path [ "%ProgramData%\\nix\\var\\nix\\profiles\\default\\bin" ])
     # the compile cache every repkgs build uses, from boot on
     wfvm.layers.jigd
@@ -64,6 +62,9 @@ wfvm.inSitu {
         keys = githubKeys "Ericson2314" "0x0iq5p8w9caki1vz22sp0hymhid8hmmmm66i8z6laacd4hj2dqw";
       };
     })
+    # nothing of jcericson's own: everything is in the shared profile. After `users`, which
+    # makes the account
+    (wfvm.layers.user-packages "jcericson" [ ])
     # repkgs' sshd on port 22, in place of Windows' own (stopped and disabled, not removed)
     (wfvm.layers.disable-service "sshd")
     (wfvm.layers.sshd { })
