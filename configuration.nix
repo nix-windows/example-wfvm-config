@@ -6,6 +6,22 @@
 # WFVM and repkgs come from flake.nix's inputs, so a bare machine needs only Nix to apply it
 { wfvm, repkgs }:
 
+let
+  # an account's public keys as GitHub serves them, pinned by hash: keys added or removed there
+  # show up here as a hash mismatch, to be looked at before they are let in
+  githubKeys =
+    user: sha256:
+    builtins.filter (l: builtins.isString l && l != "") (
+      builtins.split "\n" (
+        builtins.readFile (
+          builtins.fetchurl {
+            url = "https://github.com/${user}.keys";
+            inherit sha256;
+          }
+        )
+      )
+    );
+in
 wfvm.inSitu {
   layers = [
     # what repkgs needs of Nix, and profiles in Nix's state directory, as on Unix with XDG base
@@ -33,6 +49,13 @@ wfvm.inSitu {
     wfvm.layers.nix-daemon
     # off for build speed, for now: Defender scans every file and program a build touches
     (wfvm.layers.defender-realtime false)
+    # who may log in, as an administrator, by key
+    (wfvm.layers.users {
+      jcericson = {
+        admin = true;
+        keys = githubKeys "Ericson2314" "0x0iq5p8w9caki1vz22sp0hymhid8hmmmm66i8z6laacd4hj2dqw";
+      };
+    })
     # repkgs' sshd on port 22, in place of Windows' own (stopped and disabled, not removed)
     (wfvm.layers.disable-service "sshd")
     (wfvm.layers.sshd { })
