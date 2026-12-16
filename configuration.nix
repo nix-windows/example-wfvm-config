@@ -34,6 +34,7 @@ wfvm.inSitu {
     # off for build speed, for now: Defender scans every file and program a build touches
     (wfvm.layers.defender-realtime false)
     # repkgs' sshd on port 22, in place of Windows' own (stopped and disabled, not removed)
-    (wfvm.layers.sshd { replaceSystem = true; })
+    (wfvm.layers.disable-service "sshd")
+    (wfvm.layers.sshd { })
   ];
 }
