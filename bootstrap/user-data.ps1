@@ -37,11 +37,17 @@ $nix = "$bin\nix.exe"
 if ($LASTEXITCODE -ne 0) { throw "the bootstrap Nix does not run" }
 
 Step "building $config"
-& $nix build $config --cores 0 -L -o C:\ProgramData\wfvm-current
+# through the pipeline, so the transcript gets Nix's build log; stderr lines are records, which
+# "Stop" would make fatal
+$ErrorActionPreference = "Continue"
+& $nix build $config --cores 0 -L -o C:\ProgramData\wfvm-current 2>&1 | ForEach-Object { "$_" }
+$ErrorActionPreference = "Stop"
 if ($LASTEXITCODE -ne 0) { throw "nix build exited with $LASTEXITCODE" }
 
 Step "activating"
-& cmd.exe /c C:\ProgramData\wfvm-current\bin\wfvm-activate.cmd
+$ErrorActionPreference = "Continue"
+& cmd.exe /c C:\ProgramData\wfvm-current\bin\wfvm-activate.cmd 2>&1 | ForEach-Object { "$_" }
+$ErrorActionPreference = "Stop"
 if ($LASTEXITCODE -ne 0) { throw "wfvm-activate exited with $LASTEXITCODE" }
 
 Step "done"
