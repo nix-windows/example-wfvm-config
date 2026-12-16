@@ -29,5 +29,7 @@ wfvm.inSitu {
     (wfvm.layers.machine-path [ "%ProgramData%\\nix\\var\\nix\\profiles\\default\\bin" ])
     # the compile cache every repkgs build uses, from boot on
     wfvm.layers.jigd
+    # the Nix daemon for the machine's store, ready for `store = daemon`
+    wfvm.layers.nix-daemon
   ];
 }
