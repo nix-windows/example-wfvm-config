@@ -2,16 +2,10 @@
 # developed on (a pet, not cattle), configured in situ, from inside it. Our machine, not part
 # of WFVM, so it lives here rather than in WFVM's repository, like NixOS' /etc/nixos. What was
 # set up by hand moves here bit by bit, harmless parts first. Apply with:
-#   nix-build configuration.nix, then <out>\bin\wfvm-activate.cmd
-let
-  # the checkouts it is built from; rooted at the current drive, as this config is shared and so
-  # no longer sits next to them
-  wfvm = import /Users/jcericson/wfvm/wfvm {
-    repkgs = /Users/jcericson/repkgs;
-    system = "x86_64-windows";
-  };
-  repkgs = import /Users/jcericson/repkgs { system = "x86_64-windows"; };
-in
+#   nix build github:nix-windows/example-wfvm-config, then result\bin\wfvm-activate.cmd
+# WFVM and repkgs come from flake.nix's inputs, so a bare machine needs only Nix to apply it
+{ wfvm, repkgs }:
+
 wfvm.inSitu {
   layers = [
     # what repkgs needs of Nix, and profiles in Nix's state directory, as on Unix with XDG base
