@@ -36,12 +36,15 @@ wfvm.inSitu {
       "%USERPROFILE%\\.local\\bin"
       "%LOCALAPPDATA%\\nix\\state\\profile\\bin"
     ])
-    # software for every user, in the shared profile, whose bin leads the machine PATH: git, and
-    # busybox-w32 for the sh git runs
+    # software for every user, in the shared profile, whose bin leads the machine PATH: git,
+    # busybox-w32 for the sh git runs, and Nix itself, built natively by repkgs
     (wfvm.layers.system-packages [
       repkgs.git
       repkgs.busybox-w32
+      repkgs.nix
     ])
+    # nothing of jcericson's own: everything is in the shared profile
+    (wfvm.layers.user-packages "jcericson" [ ])
     (wfvm.layers.machine-path [ "%ProgramData%\\nix\\var\\nix\\profiles\\default\\bin" ])
     # the compile cache every repkgs build uses, from boot on
     wfvm.layers.jigd
