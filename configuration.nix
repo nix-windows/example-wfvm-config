@@ -25,5 +25,7 @@ wfvm.inSitu {
       "%USERPROFILE%\\.local\\bin"
       "%LOCALAPPDATA%\\nix\\state\\profile\\bin"
     ])
+    # the compile cache every repkgs build uses, from boot on
+    wfvm.layers.jigd
   ];
 }
