@@ -31,5 +31,7 @@ wfvm.inSitu {
     wfvm.layers.jigd
     # the Nix daemon for the machine's store, ready for `store = daemon`
     wfvm.layers.nix-daemon
+    # off for build speed, for now: Defender scans every file and program a build touches
+    (wfvm.layers.defender-realtime false)
   ];
 }
