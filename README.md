@@ -43,12 +43,74 @@ BESIDE=<an existing instance> bootstrap/launch.sh <name> [<rev>]
 bootstrap/watch.sh <instance-id>
 ```
 
-`launch.sh` starts a stock Windows Server instance beside an existing one (its subnet, security
-group and an instance profile that allows SSM), in whatever account and region the AWS CLI is
-set up for. Its user data unpacks a bootstrap Nix into `C:\Program Files\Nix\bin`, builds this
-configuration at the given revision and activates it, logging to
-`C:\ProgramData\wfvm-bootstrap.log`. `watch.sh` follows that log through SSM, without SSH.
+`launch.sh` starts a stock Windows Server 2025 instance beside an existing one (its subnet,
+security group and an instance profile that allows SSM), in whatever account and region the AWS
+CLI is set up for, and prints its id. `<rev>` defaults to this checkout's `HEAD`, which must be
+pushed. `watch.sh` follows the bootstrap's log through SSM, without SSH, until it finishes or
+fails; then SSH in as one of the configuration's users, with their key.
 
-By default the bootstrap substitutes from the existing machine's binary cache (an S3 bucket
-readable only from its VPC); without it, the first build compiles everything from repkgs' seed,
-which takes hours.
+The instance's user data, `bootstrap/user-data.ps1`, runs once at first boot, as SYSTEM:
+
+1. Download the bootstrap Nix, an MSI of Nix's executables and DLLs, flat in
+   `C:\Program Files\Nix\bin`: no PATH entry, no configuration, nothing in the store. It is used
+   by full path, configured on its command line.
+2. Turn off Defender's real-time protection, which otherwise makes building many times slower
+   (the configuration keeps it off).
+3. Build this configuration from GitHub at `<rev>`, substituting from the binary cache.
+4. Activate it: from then on the machine is as `configuration.nix` says, with the store's own
+   Nix on PATH and the bootstrap Nix unused.
+
+Everything is logged to `C:\ProgramData\wfvm-bootstrap.log`.
+
+### By hand
+
+The same steps work on any Windows machine (Windows Server 2025 or Windows 11, x86-64), in an
+administrator PowerShell:
+
+```powershell
+# 1. the bootstrap Nix
+$msi = "https://github.com/obsidiansystems/nix/releases/download/nix-bootstrap-msi-windows-provisional-3/nix-bootstrap-x86_64.msi"
+Invoke-WebRequest -UseBasicParsing -Uri $msi -OutFile $env:TEMP\nix-bootstrap.msi
+Start-Process msiexec.exe -Wait -ArgumentList "/i", "$env:TEMP\nix-bootstrap.msi", "/qn"
+
+# 2. optional, but builds crawl without it
+Set-MpPreference -DisableRealtimeMonitoring $true
+
+# 3. build; add the cache's two lines (from `bootstrap/launch.sh`) inside its VPC
+$env:NIX_CONFIG = "experimental-features = nix-command flakes ca-derivations dynamic-derivations recursive-nix"
+& "C:\Program Files\Nix\bin\nix.exe" build github:nix-windows/example-wfvm-config --cores 0 --max-jobs auto -L -o C:\ProgramData\wfvm-current
+
+# 4. activate
+C:\ProgramData\wfvm-current\bin\wfvm-activate.cmd
+```
+
+Then open a new shell, so it gets the new machine PATH: `nix` and `git` come from the store.
+
+### Trying it yourself
+
+- **Accounts and keys.** The configuration creates its users with their SSH keys (from GitHub,
+  pinned by hash). To log in to a machine you bootstrapped, fork this repository, add yourself
+  under `users` in `configuration.nix` with `githubKeys "<you>" "<hash>"` (the hash Nix reports
+  when it is wrong), push, and bootstrap your fork (change the `github:` reference in
+  `bootstrap/user-data.ps1`, or in step 3 above).
+- **The binary cache** is only readable from inside the existing machine's VPC. Elsewhere,
+  leave it out and expect the first build to take hours, compiling everything from repkgs' seed.
+- **For `launch.sh` and `watch.sh`:** the AWS CLI with credentials for the account, the Session
+  Manager plugin for `watch.sh`, and an instance to launch beside (`BESIDE`), whose subnet,
+  security group and instance profile (which must allow SSM) the new one reuses.
+- **When done,** terminate the instance (`aws ec2 terminate-instances --instance-ids <id>`); its
+  disk goes with it.
+
+With the binary cache, the whole bootstrap takes under two minutes after the instance first
+boots: about 15 seconds for the bootstrap Nix, a minute to build (fetching about 200 paths), and
+25 seconds to activate.
+
+### The binary cache
+
+The existing machine builds the configuration and copies its whole build closure, with signed
+realisations (the derivations are content-addressed), to an S3 bucket readable only from inside
+its VPC, through an S3 gateway endpoint. `launch.sh` points the bootstrap at it
+(`EXTRA_NIX_CONF`, overridable) with its public key. A revision whose build is not in the cache
+still works, but builds from repkgs' seed, which takes hours. A machine only matches the cache
+when everything in its store came from the cache: one that has already built some derivations
+itself resolves later ones differently, and builds the rest too.
