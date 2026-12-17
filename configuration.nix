@@ -65,10 +65,12 @@ wfvm.system {
   # off for build speed, for now: Defender scans every file and program a build touches
   defender.realtime = false;
 
-  # administrators elevate without a prompt; local administrators' network logons filtered
+  # administrators elevate without a prompt; local administrators' network logons filtered; no
+  # Ctrl+Alt+Del at the logon screen, which a VNC viewer's own desktop would take for itself
   registry."HKLM:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\System" = {
     ConsentPromptBehaviorAdmin = 0;
     LocalAccountTokenFilterPolicy = 0;
+    DisableCAD = 1;
   };
 
   # repkgs' sshd on port 22, in place of Windows' own (stopped and disabled, not removed)
