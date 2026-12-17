@@ -84,6 +84,10 @@ wfvm.system {
     args = [ "-service" ];
   };
 
+  # NVIDIA's data-center GPU driver, for GPU support. Installed on a matching GPU when there is
+  # one, only staged in the driver store otherwise
+  drivers = [ repkgs.nvidia-driver ];
+
   # every user's PowerShell: Ctrl+D on an empty line exits, as in a Unix shell (PSReadLine, the line
   # editor, loads in interactive sessions only)
   files."%SystemRoot%\\System32\\WindowsPowerShell\\v1.0\\profile.ps1".text = ''
