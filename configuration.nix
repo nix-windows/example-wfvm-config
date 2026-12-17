@@ -33,11 +33,13 @@ wfvm.system {
   '';
 
   # software for every user, in the shared profile, whose bin leads the machine PATH: git,
-  # busybox-w32 for the sh git runs, and Nix itself, built natively by repkgs
+  # busybox-w32 for the sh git runs, Nix itself, and Quake (Chocolate Quake with LibreQuake's
+  # free data, software-rendered), built natively by repkgs
   environment.systemPackages = [
     repkgs.git
     repkgs.busybox-w32
     repkgs.nix
+    repkgs.quake
   ];
 
   # who may log in, as an administrator, by key. Nothing of jcericson's own in their profile
