@@ -18,7 +18,7 @@ rev=${2:-$(git -C "$(dirname "$0")/.." rev-parse HEAD)}
 : "${INSTANCE_TYPE:=c7i.4xlarge}"
 : "${DISK_GB:=300}"
 # the bootstrap Nix: a zip of Nix and its DLLs, or an MSI installing them to Program Files
-: "${BOOTSTRAP:=https://github.com/obsidiansystems/nix/releases/download/nix-bootstrap-msi-windows-provisional-3/nix-bootstrap-x86_64.msi}"
+: "${BOOTSTRAP:=https://github.com/obsidiansystems/nix/releases/download/nix-bootstrap-msi-windows-provisional-4/nix-bootstrap-x86_64.msi}"
 # extra nix.conf lines for the bootstrap build. By default, the binary cache the existing
 # machine fills, which is readable only from inside its VPC (through an S3 gateway endpoint)
 : "${EXTRA_NIX_CONF:=substituters = https://nix-windows-cache-8864f11c.s3.us-east-1.amazonaws.com

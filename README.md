@@ -69,7 +69,7 @@ administrator PowerShell:
 
 ```powershell
 # 1. the bootstrap Nix
-$msi = "https://github.com/obsidiansystems/nix/releases/download/nix-bootstrap-msi-windows-provisional-3/nix-bootstrap-x86_64.msi"
+$msi = "https://github.com/obsidiansystems/nix/releases/download/nix-bootstrap-msi-windows-provisional-4/nix-bootstrap-x86_64.msi"
 Invoke-WebRequest -UseBasicParsing -Uri $msi -OutFile $env:TEMP\nix-bootstrap.msi
 Start-Process msiexec.exe -Wait -ArgumentList "/i", "$env:TEMP\nix-bootstrap.msi", "/qn"
 
