@@ -23,9 +23,9 @@ and WFVM's in-situ mode are all work in progress.
 As an administrator, on Windows:
 
 ```powershell
-nix build github:nix-windows/example-wfvm-config -o C:\ProgramData\wfvm-next
-C:\ProgramData\wfvm-next\bin\wfvm-activate.cmd -DryRun   # what it would change
-C:\ProgramData\wfvm-next\bin\wfvm-activate.cmd
+nix --extra-experimental-features "nix-command flakes" build github:nix-windows/example-wfvm-config
+.\result\bin\wfvm-activate.cmd -DryRun   # what it would change
+.\result\bin\wfvm-activate.cmd
 ```
 
 Activating again changes only what differs. Each activation is a generation of
@@ -65,7 +65,9 @@ Everything is logged to `C:\ProgramData\wfvm-bootstrap.log`.
 ### By hand
 
 The same steps work on any Windows machine (Windows Server 2025 or Windows 11, x86-64), in an
-administrator PowerShell:
+administrator PowerShell. A fresh machine has no SSH until this is done: on AWS, open one through
+SSM (`aws ssm start-session --target <instance-id>`, with the Session Manager plugin), or use
+its console or RDP elsewhere.
 
 ```powershell
 # 1. the bootstrap Nix
@@ -78,10 +80,10 @@ Set-MpPreference -DisableRealtimeMonitoring $true
 
 # 3. build; add the cache's two lines (from `bootstrap/launch.sh`) inside its VPC
 $env:NIX_CONFIG = "experimental-features = nix-command flakes ca-derivations dynamic-derivations recursive-nix"
-& "C:\Program Files\Nix\bin\nix.exe" build github:nix-windows/example-wfvm-config --cores 0 --max-jobs auto -L -o C:\ProgramData\wfvm-current
+& "C:\Program Files\Nix\bin\nix.exe" build github:nix-windows/example-wfvm-config --cores 0 --max-jobs auto -L
 
 # 4. activate
-C:\ProgramData\wfvm-current\bin\wfvm-activate.cmd
+.\result\bin\wfvm-activate.cmd
 ```
 
 Then open a new shell, so it gets the new machine PATH: `nix` and `git` come from the store.
