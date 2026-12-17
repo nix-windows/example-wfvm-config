@@ -38,22 +38,22 @@ wfvm.system {
 
   # software for every user, in the shared profile, whose bin leads the machine PATH: git,
   # busybox-w32 for the sh git runs, Nix itself, and Quake (Chocolate Quake with LibreQuake's
-  # free data, software-rendered), built natively by repkgs
+  # free data, software-rendered), built natively by repkgs; and Claude Code, Anthropic's
+  # Windows build as it publishes it
   environment.systemPackages = [
     repkgs.git
     repkgs.busybox-w32
     repkgs.nix
     repkgs.quake
+    repkgs.claude-code
   ];
 
   # who may log in, as an administrator, by key. Nothing of jcericson's own in their profile
-  # (everything is in the shared one), whose bin is on their PATH; and the bin where claude, git's
-  # tools and the release Nix were put by hand
+  # (everything is in the shared one), whose bin is on their PATH
   users.jcericson = {
     admin = true;
     keys = githubKeys "Ericson2314" "0x0iq5p8w9caki1vz22sp0hymhid8hmmmm66i8z6laacd4hj2dqw";
     packages = [ ];
-    path = [ "%USERPROFILE%\\.local\\bin" ];
   };
 
   # the compile cache every repkgs build uses, from boot on
