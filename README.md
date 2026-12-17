@@ -98,31 +98,33 @@ Then open a new shell, so it gets the new machine PATH: `nix` and `git` come fro
 
 Everything `launch.sh` and the user data do, one step at a time. First a stock instance, with no
 user data, beside an existing one (for its subnet, security group, and an instance profile that
-allows SSM). Each command prints what the next ones need, to fill in for the `<...>`; they are
-the same in bash and fish:
+allows SSM). The same in bash and fish:
 
 ```sh
 export AWS_PROFILE=<profile>
+export BESIDE=<an existing instance>
 
-# the existing instance's subnet, security group and instance profile
-aws ec2 describe-instances --instance-ids <existing-instance> --output text \
-  --query 'Reservations[0].Instances[0].[SubnetId,SecurityGroups[0].GroupId,IamInstanceProfile.Arn]'
+# the existing instance's subnet, security group and instance profile (its description as one
+# line of JSON: fish splits a $(...) into its lines), and the newest stock Windows Server 2025 image
+export BESIDE_JSON=$(aws ec2 describe-instances --instance-ids $BESIDE \
+  --query 'Reservations[0].Instances[0]' | jq -c .)
+export SUBNET=$(echo $BESIDE_JSON | jq -r .SubnetId)
+export SG=$(echo $BESIDE_JSON | jq -r '.SecurityGroups[0].GroupId')
+export PROFILE_ARN=$(echo $BESIDE_JSON | jq -r .IamInstanceProfile.Arn)
+export AMI=$(aws ssm get-parameter --output text --query Parameter.Value \
+  --name /aws/service/ami-windows-latest/Windows_Server-2025-English-Full-Base)
 
-# the newest stock Windows Server 2025 image
-aws ssm get-parameter --output text --query Parameter.Value \
-  --name /aws/service/ami-windows-latest/Windows_Server-2025-English-Full-Base
-
-# the new instance: prints its id
-aws ec2 run-instances --image-id <image> --instance-type c7i.4xlarge \
-  --subnet-id <subnet> --security-group-ids <security-group> --iam-instance-profile Arn=<profile-arn> \
+# the new instance
+export I=$(aws ec2 run-instances --image-id $AMI --instance-type c7i.4xlarge \
+  --subnet-id $SUBNET --security-group-ids $SG --iam-instance-profile Arn=$PROFILE_ARN \
   --block-device-mappings 'DeviceName=/dev/sda1,Ebs={VolumeSize=300,VolumeType=gp3,DeleteOnTermination=true}' \
   --tag-specifications 'ResourceType=instance,Tags=[{Key=Name,Value=wfvm-by-hand}]' \
-  --query 'Instances[0].InstanceId' --output text
+  --query 'Instances[0].InstanceId' --output text)
 
 # again until it says Online (a few minutes); then a PowerShell on it, as an administrator
-aws ssm describe-instance-information --filters Key=InstanceIds,Values=<instance> \
+aws ssm describe-instance-information --filters Key=InstanceIds,Values=$I \
   --query 'InstanceInformationList[0].PingStatus' --output text
-aws ssm start-session --target <instance>
+aws ssm start-session --target $I
 ```
 
 Then, in that session, the steps of "By hand" above, with the binary cache (it is readable from
@@ -144,8 +146,8 @@ trusted-public-keys = nix-windows-cache-1:sLtO+a5rYU5KN3/jSGLE3+O7yP19YJPsStLebQ
 ```
 
 Now the machine has SSH, for the configuration's users; leave the SSM session (`exit`), find the
-address (`aws ec2 describe-instances --instance-ids <instance> --query 'Reservations[0].Instances[0].PublicIpAddress' --output text`),
-and SSH in as in "A fresh machine". When done: `aws ec2 terminate-instances --instance-ids <instance>`.
+address (`aws ec2 describe-instances --instance-ids $I --query 'Reservations[0].Instances[0].PublicIpAddress' --output text`),
+and SSH in as in "A fresh machine". When done: `aws ec2 terminate-instances --instance-ids $I`.
 
 ### Trying it yourself
 
