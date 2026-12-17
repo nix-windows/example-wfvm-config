@@ -17,6 +17,11 @@
       packages.${system}.default = import ./configuration.nix {
         wfvm = import "${wfvm}/wfvm" { inherit repkgs system; };
         repkgs = import repkgs { inherit system; };
+        # the packages that build for the msvc ABI only, from Visual Studio projects
+        repkgs-msvc = import repkgs {
+          inherit system;
+          platform = "x86_64-windows-msvc";
+        };
       };
     };
 }

@@ -5,7 +5,11 @@
 #   nix build github:nix-windows/example-wfvm-config, then result\bin\wfvm-activate.cmd
 # (`-DryRun` first, to see what it would change). WFVM and repkgs come from flake.nix's inputs,
 # so a bare machine needs only Nix to apply it
-{ wfvm, repkgs }:
+{
+  wfvm,
+  repkgs,
+  repkgs-msvc,
+}:
 
 let
   # an account's public keys as GitHub serves them, pinned by hash: keys added or removed there
@@ -70,4 +74,18 @@ wfvm.system {
   # repkgs' sshd on port 22, in place of Windows' own (stopped and disabled, not removed)
   disabledServices = [ "sshd" ];
   sshd.enable = true;
+
+  # TightVNC on the console session, listening on 127.0.0.1:5900 only and without a VNC password:
+  # it is reached through SSH (`ssh -L 5900:localhost:5900 ...`), so SSH keys are what let one in
+  services.tightvnc = {
+    program = "${repkgs-msvc.tightvnc}\\bin\\tvnserver.exe";
+    args = [ "-service" ];
+  };
+  registry."HKLM:\\SOFTWARE\\TightVNC\\Server" = {
+    LoopbackOnly = 1;
+    AllowLoopback = 1;
+    RfbPort = 5900;
+    AcceptHttpConnections = 0;
+    UseVncAuthentication = 0;
+  };
 }
