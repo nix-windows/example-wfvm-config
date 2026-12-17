@@ -114,3 +114,16 @@ its VPC, through an S3 gateway endpoint. `launch.sh` points the bootstrap at it
 still works, but builds from repkgs' seed, which takes hours. A machine only matches the cache
 when everything in its store came from the cache: one that has already built some derivations
 itself resolves later ones differently, and builds the rest too.
+
+## Seeing the desktop (VNC)
+
+TightVNC serves the console on `127.0.0.1:5900` only, with no VNC password: SSH is the way in.
+
+```sh
+ssh -N -L 5900:127.0.0.1:5900 <user>@<host>     # 127.0.0.1, not localhost: it listens on IPv4 only
+nix run nixpkgs#tigervnc -- localhost:5900        # or any VNC viewer
+```
+
+A fresh machine's console is at the logon screen, and logging on there needs a Windows password,
+which accounts here don't have; set one over SSH first (`net user <user> <password>`). Then, say,
+run `quake`.
