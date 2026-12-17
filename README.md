@@ -120,10 +120,15 @@ export I=$(aws ec2 run-instances --image-id $AMI --instance-type c7i.4xlarge \
   --block-device-mappings 'DeviceName=/dev/sda1,Ebs={VolumeSize=300,VolumeType=gp3,DeleteOnTermination=true}' \
   --tag-specifications 'ResourceType=instance,Tags=[{Key=Name,Value=wfvm-by-hand}]' \
   --query 'Instances[0].InstanceId' --output text)
+```
 
-# again until it says Online (a few minutes); then a PowerShell on it, as an administrator
-aws ssm describe-instance-information --filters Key=InstanceIds,Values=$I \
-  --query 'InstanceInformationList[0].PingStatus' --output text
+SSM sees the instance a few minutes after it boots; until then a session cannot connect. Wait
+for it (bash; in fish, `while test (...) != Online; sleep 15; end`), then open a PowerShell on
+it, as an administrator:
+
+```bash
+until [ "$(aws ssm describe-instance-information --filters Key=InstanceIds,Values=$I \
+  --query 'InstanceInformationList[0].PingStatus' --output text)" = Online ]; do sleep 15; done
 aws ssm start-session --target $I
 ```
 
