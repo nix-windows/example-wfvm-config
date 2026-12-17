@@ -126,4 +126,4 @@ nix run nixpkgs#tigervnc -- localhost:5900        # or any VNC viewer
 
 A fresh machine's console is at the logon screen, and logging on there needs a Windows password,
 which accounts here don't have; set one over SSH first (`net user <user> <password>`). Then, say,
-run `quake`.
+run `quake`; its config and saves go to `%APPDATA%\chocolate-quake`.
