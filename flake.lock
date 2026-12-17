@@ -3,11 +3,11 @@
     "repkgs": {
       "flake": false,
       "locked": {
-        "lastModified": 1797486609,
-        "narHash": "sha256-zblfbpyBLk2M+m3GH2/ZywpVlpINBA25drXz/YSNCP4=",
+        "lastModified": 1797489301,
+        "narHash": "sha256-1wQ8FAuXhL03tb5f8IrNS4eI4BYrFmcYlvaj2kBasUU=",
         "owner": "obsidiansystems",
         "repo": "repkgs",
-        "rev": "c8a1b4aaa2569d8fba3cf11743fd5f53c8a42350",
+        "rev": "a4a43d52e14ae3110cee800dfa94f7e920174e06",
         "type": "github"
       },
       "original": {
@@ -31,11 +31,11 @@
         "repkgs": "repkgs"
       },
       "locked": {
-        "lastModified": 1797486657,
-        "narHash": "sha256-BnEsMFVf29NQw8Gh3RfIbAEo0s+GD6m2Y88PeJg5Smw=",
+        "lastModified": 1797489483,
+        "narHash": "sha256-e5AY+pAgzrzLEz5z2a7+DYW4arVGUTQkf2Mxe3eCnt4=",
         "owner": "obsidiansystems",
         "repo": "wfvm",
-        "rev": "b5323f52fa5fc5bb5d457ea06cfac4af02d8aa72",
+        "rev": "6dfd4f0706ee08abdfc35797367bceddc846a1f1",
         "type": "github"
       },
       "original": {
