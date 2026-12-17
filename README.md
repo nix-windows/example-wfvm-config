@@ -94,6 +94,53 @@ $env:NIX_CONFIG = "experimental-features = nix-command flakes ca-derivations dyn
 
 Then open a new shell, so it gets the new machine PATH: `nix` and `git` come from the store.
 
+### Even more by hand: an AWS instance, through SSM
+
+Everything `launch.sh` and the user data do, one step at a time. First a stock instance, with no
+user data, beside an existing one (for its subnet, security group, and an instance profile that
+allows SSM):
+
+```sh
+export AWS_PROFILE=<profile>
+BESIDE=<an existing instance>
+read -r subnet sg profile <<<"$(aws ec2 describe-instances --instance-ids $BESIDE --query \
+  'Reservations[0].Instances[0].[SubnetId,SecurityGroups[0].GroupId,IamInstanceProfile.Arn]' --output text)"
+ami=$(aws ssm get-parameter --name /aws/service/ami-windows-latest/Windows_Server-2025-English-Full-Base \
+  --query Parameter.Value --output text)
+I=$(aws ec2 run-instances --image-id $ami --instance-type c7i.4xlarge \
+  --subnet-id $subnet --security-group-ids $sg --iam-instance-profile Arn=$profile \
+  --block-device-mappings 'DeviceName=/dev/sda1,Ebs={VolumeSize=300,VolumeType=gp3,DeleteOnTermination=true}' \
+  --tag-specifications 'ResourceType=instance,Tags=[{Key=Name,Value=wfvm-by-hand}]' \
+  --query 'Instances[0].InstanceId' --output text)
+
+# a few minutes, until SSM sees it ("Online"); then a PowerShell on it, as an administrator
+aws ssm describe-instance-information --filters Key=InstanceIds,Values=$I \
+  --query 'InstanceInformationList[0].PingStatus' --output text
+aws ssm start-session --target $I
+```
+
+Then, in that session, the steps of "By hand" above, with the binary cache (it is readable from
+inside the existing machine's VPC only):
+
+```powershell
+cd $env:USERPROFILE
+$msi = "https://github.com/obsidiansystems/nix/releases/download/nix-bootstrap-msi-windows-provisional-4/nix-bootstrap-x86_64.msi"
+Invoke-WebRequest -UseBasicParsing -Uri $msi -OutFile $env:TEMP\nix-bootstrap.msi
+Start-Process msiexec.exe -Wait -ArgumentList "/i", "$env:TEMP\nix-bootstrap.msi", "/qn"
+Set-MpPreference -DisableRealtimeMonitoring $true
+$env:NIX_CONFIG = @"
+experimental-features = nix-command flakes ca-derivations dynamic-derivations recursive-nix
+substituters = https://nix-windows-cache-8864f11c.s3.us-east-1.amazonaws.com
+trusted-public-keys = nix-windows-cache-1:sLtO+a5rYU5KN3/jSGLE3+O7yP19YJPsStLebQkpZNA=
+"@
+& "C:\Program Files\Nix\bin\nix.exe" build github:nix-windows/example-wfvm-config --cores 0 --max-jobs auto -L
+.\result\bin\wfvm-activate.cmd
+```
+
+Now the machine has SSH, for the configuration's users; leave the SSM session (`exit`), find the
+address (`aws ec2 describe-instances --instance-ids $I --query 'Reservations[0].Instances[0].PublicIpAddress' --output text`),
+and SSH in as in "A fresh machine". When done: `aws ec2 terminate-instances --instance-ids $I`.
+
 ### Trying it yourself
 
 - **Accounts and keys.** The configuration creates its users with their SSH keys (from GitHub,
