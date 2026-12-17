@@ -1,5 +1,21 @@
 {
   "nodes": {
+    "rdp-pubkey": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1797551611,
+        "narHash": "sha256-j69Q7alsZKCbsCUkccu2yAsiaHGc9eAzDE+jiOXDR88=",
+        "owner": "nix-windows",
+        "repo": "rdp-pubkey",
+        "rev": "60a5057e5d1231d216d4a47f962a0dde0385b433",
+        "type": "github"
+      },
+      "original": {
+        "owner": "nix-windows",
+        "repo": "rdp-pubkey",
+        "type": "github"
+      }
+    },
     "repkgs": {
       "flake": false,
       "locked": {
@@ -19,6 +35,7 @@
     },
     "root": {
       "inputs": {
+        "rdp-pubkey": "rdp-pubkey",
         "repkgs": [
           "wfvm",
           "repkgs"
@@ -31,16 +48,16 @@
         "repkgs": "repkgs"
       },
       "locked": {
-        "lastModified": 1797536399,
-        "narHash": "sha256-jLsRGzT0hHvWlsEzLs9kZtUP7nrCk62e8hZcdIdPC+k=",
+        "lastModified": 1797550246,
+        "narHash": "sha256-4X/7EffXuvMQxQRaVdjNJs0h/IP4sxip67LpaWX66Tk=",
         "owner": "obsidiansystems",
         "repo": "wfvm",
-        "rev": "af9312662f28fca10453f5c0e6d93d3e185ca3ad",
+        "rev": "02580c42a76db1289e1d9ee13f162eaafe7f47e9",
         "type": "github"
       },
       "original": {
         "owner": "obsidiansystems",
-        "ref": "repkgs",
+        "ref": "registry-multistring",
         "repo": "wfvm",
         "type": "github"
       }

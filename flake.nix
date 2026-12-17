@@ -2,16 +2,24 @@
   description = "WFVM configuration of the shared Windows machine on EC2";
 
   inputs = {
-    wfvm.url = "github:obsidiansystems/wfvm/repkgs";
+    # list-valued registry values (REG_MULTI_SZ), for rdp-pubkey's Security Packages
+    wfvm.url = "github:obsidiansystems/wfvm/registry-multistring";
     # WFVM's repkgs, so layers and packages here are one build
     repkgs.follows = "wfvm/repkgs";
+    # RDP logon with SSH keys (an LSA security package and a credential provider)
+    rdp-pubkey = {
+      url = "github:nix-windows/rdp-pubkey";
+      flake = false;
+    };
   };
 
   outputs =
-    { wfvm, repkgs, ... }:
+    { wfvm, repkgs, rdp-pubkey, ... }:
     let
       # WFVM's own outputs are for its Linux VM tooling; in situ it runs on Windows
       system = "x86_64-windows";
+      # rdp-pubkey, out of repkgs' tree
+      rdppk = (import repkgs { inherit system; packages.rdp-pubkey = "${rdp-pubkey}/nix"; }).rdp-pubkey;
     in
     {
       packages.${system}.default = import ./configuration.nix {
@@ -22,6 +30,9 @@
           inherit system;
           platform = "x86_64-windows-msvc";
         };
+        rdp-pubkey = import "${rdp-pubkey}/nix/wfvm.nix";
+        rdp-pubkey-package = rdppk;
       };
+      packages.${system}.rdp-pubkey = rdppk;
     };
 }
