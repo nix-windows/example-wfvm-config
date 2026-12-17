@@ -81,6 +81,10 @@ wfvm.system {
     program = "${repkgs-msvc.tightvnc}\\bin\\tvnserver.exe";
     args = [ "-service" ];
   };
+  # PowerShell, not cmd.exe, for SSH sessions
+  registry."HKLM:\\SOFTWARE\\OpenSSH".DefaultShell =
+    "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe";
+
   registry."HKLM:\\SOFTWARE\\TightVNC\\Server" = {
     LoopbackOnly = 1;
     AllowLoopback = 1;
