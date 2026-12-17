@@ -83,6 +83,14 @@ wfvm.system {
     program = "${repkgs-msvc.tightvnc}\\bin\\tvnserver.exe";
     args = [ "-service" ];
   };
+  # every user's PowerShell: Ctrl+D on an empty line exits, as in a Unix shell (PSReadLine, the line
+  # editor, loads in interactive sessions only)
+  files."%SystemRoot%\\System32\\WindowsPowerShell\\v1.0\\profile.ps1".text = ''
+    if (Get-Module PSReadLine) {
+      Set-PSReadLineKeyHandler -Chord Ctrl+d -Function DeleteCharOrExit
+    }
+  '';
+
   # PowerShell, not cmd.exe, for SSH sessions
   registry."HKLM:\\SOFTWARE\\OpenSSH".DefaultShell =
     "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe";
