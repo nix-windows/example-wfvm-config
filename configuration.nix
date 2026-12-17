@@ -83,6 +83,7 @@ wfvm.system {
     program = "${repkgs-msvc.tightvnc}\\bin\\tvnserver.exe";
     args = [ "-service" ];
   };
+
   # every user's PowerShell: Ctrl+D on an empty line exits, as in a Unix shell (PSReadLine, the line
   # editor, loads in interactive sessions only)
   files."%SystemRoot%\\System32\\WindowsPowerShell\\v1.0\\profile.ps1".text = ''
