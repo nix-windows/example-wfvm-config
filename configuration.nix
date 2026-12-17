@@ -32,7 +32,7 @@ wfvm.system {
   # what repkgs needs of Nix, and profiles in Nix's state directory, as on Unix with XDG base
   # directories, rather than ~\.nix-profile
   nix.conf = ''
-    experimental-features = nix-command ca-derivations dynamic-derivations recursive-nix
+    experimental-features = nix-command ca-derivations dynamic-derivations recursive-nix flakes
     use-xdg-base-directories = true
   '';
 
