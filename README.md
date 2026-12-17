@@ -47,7 +47,13 @@ bootstrap/watch.sh <instance-id>
 security group and an instance profile that allows SSM), in whatever account and region the AWS
 CLI is set up for, and prints its id. `<rev>` defaults to this checkout's `HEAD`, which must be
 pushed. `watch.sh` follows the bootstrap's log through SSM, without SSH, until it finishes or
-fails; then SSH in as one of the configuration's users, with their key.
+fails; then SSH in as one of the configuration's users, with their key. A fresh machine has a
+new host key, and AWS reuses addresses, so for these short-lived instances skip checking it and
+keep it out of `known_hosts`:
+
+```sh
+ssh -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null <user>@<host>
+```
 
 The instance's user data, `bootstrap/user-data.ps1`, runs once at first boot, as SYSTEM:
 
@@ -122,7 +128,8 @@ itself resolves later ones differently, and builds the rest too.
 TightVNC serves the console on `127.0.0.1:5900` only, with no VNC password: SSH is the way in.
 
 ```sh
-ssh -N -L 5900:127.0.0.1:5900 <user>@<host>     # 127.0.0.1, not localhost: it listens on IPv4 only
+# 127.0.0.1, not localhost: it listens on IPv4 only
+ssh -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -N -L 5900:127.0.0.1:5900 <user>@<host>
 nix run nixpkgs#tigervnc -- localhost:5900        # or any VNC viewer
 ```
 
