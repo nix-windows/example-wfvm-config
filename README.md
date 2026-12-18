@@ -197,4 +197,20 @@ RDPPK_RESTRICTED_ADMIN=1 rdp-pubkey-connect <user>@localhost:13389 -H <computer 
 
 - Security packages load at boot, so a machine needs a reboot after the activation that first enables it.
 
-Then, say, run `quake`; its config and saves go to `%APPDATA%\chocolate-quake`.
+## Applications: Quake and augmented Excel
+
+Software comes from the configuration too, built natively by repkgs like everything else.
+
+- Chocolate Quake with LibreQuake's free data
+
+  Run `quake` for Chocolate Quake with LibreQuake's free data.
+  It is modified so that its config and saves go to `%APPDATA%\chocolate-quake` rather than trying (and failing) to modify the store object containing Quake itself.
+
+- [spreadsheet-python-gpu-plugin]
+
+  Excel gets new worksheet functions backed by Python and PyTorch on the GPU, as provided by this project.
+  (This is a flake input here, as opposed to a package upstream in repkgs, to indicate more of a "first-party software" workflow.)
+  Its native Excel add-in (an XLL, with Python running inside Excel itself) is installed in `jcericson`'s profile, and the configuration tells Excel to load it at every start, so `=TORCH_DEVICE()` in any workbook shows the GPU.
+  Office itself is declared too, under `impure.office`: unlike everything else here it comes from Microsoft's own installer, unpinned, and is marked as such.
+
+[spreadsheet-python-gpu-plugin]: https://github.com/obsidiansystems/spreadsheet-python-gpu-plugin
