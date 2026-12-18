@@ -21,11 +21,11 @@
         "nixpkgs": "nixpkgs"
       },
       "locked": {
-        "lastModified": 1797626057,
-        "narHash": "sha256-36ScbGK4WBE9Ki0EorZtgPj7xTvMg8YYL7pauVcIHtg=",
+        "lastModified": 1797634503,
+        "narHash": "sha256-6csixWRc4TuYZ0fCdQ/P+o5M8SAyqJQvb96IKaLsTTY=",
         "owner": "obsidiansystems",
         "repo": "repkgs",
-        "rev": "66b0d1764b655e0c658c8935670686dd9d2d4578",
+        "rev": "b281a922efb652d6cc2fd57315feed2f40916ee0",
         "type": "github"
       },
       "original": {
