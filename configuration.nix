@@ -9,6 +9,7 @@
   wfvm,
   repkgs,
   repkgs-msvc,
+  spreadsheet-torch-xll,
 }:
 
 let
@@ -55,12 +56,14 @@ wfvm.system {
     repkgs.claude-code
   ];
 
-  # who may log in, as an administrator, by key. Nothing of jcericson's own in their profile
-  # (everything is in the shared one), whose bin is on their PATH
+  # who may log in, as an administrator, by key. In their own profile, only what is theirs
+  # alone: the Excel add-in their Excel loads (below); everything else is in the shared one.
+  # Its bin is on their PATH
   users.jcericson = {
     admin = true;
     keys = githubKeys "Ericson2314" "0x0iq5p8w9caki1vz22sp0hymhid8hmmmm66i8z6laacd4hj2dqw";
-    packages = [ ];
+    # spreadsheet-torch.xll and its .ini, at the profile's top
+    packages = [ spreadsheet-torch-xll ];
     # dark mode, for apps and for Windows itself (taskbar, Start)
     registry."Software\\Microsoft\\Windows\\CurrentVersion\\Themes\\Personalize" = {
       AppsUseLightTheme = 0;
@@ -71,6 +74,11 @@ wfvm.system {
     # Excel's "Trust access to the VBA project object model": xlwings writes its worksheet
     # functions' VBA wrappers into a workbook through it
     registry."Software\\Microsoft\\Office\\16.0\\Excel\\Security".AccessVBOM = 1;
+    # Excel loads the add-ins named by OPEN, OPEN1, OPEN2, … at startup, each a quoted path:
+    # the XLL through their profile, a path that stays put across rebuilds (the .ini read
+    # beside it). Excel rewrites these values itself when add-ins are toggled in its dialog
+    registry."Software\\Microsoft\\Office\\16.0\\Excel\\Options".OPEN =
+      ''"C:\Users\jcericson\AppData\Local\nix\state\profile\spreadsheet-torch.xll"'';
   };
 
   # RDP logons with the same SSH keys (github:nix-windows/rdp-pubkey)

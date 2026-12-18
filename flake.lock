@@ -1,13 +1,31 @@
 {
   "nodes": {
-    "repkgs": {
-      "flake": false,
+    "nixpkgs": {
       "locked": {
-        "lastModified": 1797580217,
-        "narHash": "sha256-oVoHO3brW0tONh+okvrNz1eSOPXhDsZUV4cFBnki0xA=",
+        "lastModified": 1789264731,
+        "narHash": "sha256-llGJbC0CcU8DfROr6mZjRJgMLQd/SKwfpzxJH/2lHO4=",
+        "owner": "NixOS",
+        "repo": "nixpkgs",
+        "rev": "02f5696b0e6097e589076d886b317b83ff0437d7",
+        "type": "github"
+      },
+      "original": {
+        "owner": "NixOS",
+        "ref": "nixpkgs-unstable",
+        "repo": "nixpkgs",
+        "type": "github"
+      }
+    },
+    "repkgs": {
+      "inputs": {
+        "nixpkgs": "nixpkgs"
+      },
+      "locked": {
+        "lastModified": 1797584358,
+        "narHash": "sha256-DbYIuhHwX0oag/TZBgrzkUnbUSYUJQ74Lk72wb2QMhk=",
         "owner": "obsidiansystems",
         "repo": "repkgs",
-        "rev": "5a270efaf8b04a653bb098dee9187999b7962f7a",
+        "rev": "f2822a10464c7a44d95d7b3c3f4cb737f18dbded",
         "type": "github"
       },
       "original": {
@@ -19,16 +37,41 @@
     },
     "root": {
       "inputs": {
-        "repkgs": [
-          "wfvm",
-          "repkgs"
-        ],
+        "repkgs": "repkgs",
+        "spreadsheet": "spreadsheet",
         "wfvm": "wfvm"
+      }
+    },
+    "spreadsheet": {
+      "inputs": {
+        "dev": [
+          "spreadsheet",
+          "repkgs",
+          "nixpkgs"
+        ],
+        "repkgs": [
+          "repkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1797582238,
+        "narHash": "sha256-vPxrNZ2QvVX8K2IUKVedBcEah0prQUTBAEcC7mHbVQU=",
+        "owner": "obsidiansystems",
+        "repo": "spreadsheet-python-gpu-plugin",
+        "rev": "705102d7a6c5d7bfd5cb6e1baf71a1d526db3e4a",
+        "type": "github"
+      },
+      "original": {
+        "owner": "obsidiansystems",
+        "repo": "spreadsheet-python-gpu-plugin",
+        "type": "github"
       }
     },
     "wfvm": {
       "inputs": {
-        "repkgs": "repkgs"
+        "repkgs": [
+          "repkgs"
+        ]
       },
       "locked": {
         "lastModified": 1797580541,

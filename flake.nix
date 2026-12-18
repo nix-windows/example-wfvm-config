@@ -3,15 +3,26 @@
 
   inputs = {
     # `impure.office`: Office by Click-to-Run, unpinned
-    wfvm.url = "github:obsidiansystems/wfvm/repkgs";
-    # WFVM's repkgs, so layers and packages here are one build
-    repkgs.follows = "wfvm/repkgs";
+    wfvm = {
+      url = "github:obsidiansystems/wfvm/repkgs";
+      # one repkgs for WFVM, the plugin and the packages here, so they are one build. As a
+      # flake (WFVM takes it as a plain source), for the plugin's `dev`, which follows
+      # `repkgs/nixpkgs`
+      inputs.repkgs.follows = "repkgs";
+    };
+    repkgs.url = "github:obsidiansystems/repkgs/windows-slop-fixes";
+    # the Excel add-in (XLL) of spreadsheet-python-gpu-plugin
+    spreadsheet = {
+      url = "github:obsidiansystems/spreadsheet-python-gpu-plugin";
+      inputs.repkgs.follows = "repkgs";
+    };
   };
 
   outputs =
     {
       wfvm,
       repkgs,
+      spreadsheet,
       ...
     }:
     let
@@ -28,6 +39,7 @@
             inherit system;
             platform = "x86_64-windows-msvc";
           };
+          spreadsheet-torch-xll = spreadsheet.packages.${system}.xll;
         };
       };
     };
