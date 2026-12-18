@@ -57,7 +57,7 @@
       },
       "original": {
         "owner": "obsidiansystems",
-        "ref": "user-registry",
+        "ref": "repkgs",
         "repo": "wfvm",
         "type": "github"
       }

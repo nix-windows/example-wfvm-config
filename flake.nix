@@ -3,7 +3,7 @@
 
   inputs = {
     # per-user registry values (dark mode), on list-valued ones (REG_MULTI_SZ, for rdp-pubkey)
-    wfvm.url = "github:obsidiansystems/wfvm/user-registry";
+    wfvm.url = "github:obsidiansystems/wfvm/repkgs";
     # WFVM's repkgs, so layers and packages here are one build
     repkgs.follows = "wfvm/repkgs";
     # RDP logon with SSH keys (an LSA security package and a credential provider)
