@@ -52,6 +52,13 @@ wfvm.system (withRdpPubkey {
     use-xdg-base-directories = true
   '';
 
+  # builds (every Nix process, and the builders under it) at below-normal CPU priority and low
+  # I/O priority, so RDP sessions stay responsive while builds saturate the machine
+  nix.priority = {
+    cpu = "BelowNormal";
+    io = "Low";
+  };
+
   # software for every user, in the shared profile, whose bin leads the machine PATH: git,
   # busybox-w32 for the sh git runs, Nix itself, and Quake (Chocolate Quake with LibreQuake's
   # free data, software-rendered), built natively by repkgs; and Claude Code, Anthropic's
