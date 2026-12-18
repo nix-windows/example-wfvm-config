@@ -74,16 +74,16 @@
         ]
       },
       "locked": {
-        "lastModified": 1797619349,
-        "narHash": "sha256-8PDGQ+nKnUZaL8e2OrrnorvTmg5W8W0zdWVXq9KOH2o=",
+        "lastModified": 1797624360,
+        "narHash": "sha256-46gSDcLI5mvFAognO+yFbnF+AIeGm9cI5/qtbkSVQyo=",
         "owner": "obsidiansystems",
         "repo": "wfvm",
-        "rev": "0a031e344da0e6b5e792a1388520fb50ebdce837",
+        "rev": "a2c3f4b15df08ac1027b180d1e0533eee8dbf272",
         "type": "github"
       },
       "original": {
         "owner": "obsidiansystems",
-        "ref": "repkgs",
+        "ref": "symlink-privilege",
         "repo": "wfvm",
         "type": "github"
       }

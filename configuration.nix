@@ -89,6 +89,11 @@ wfvm.system {
   # the Nix daemon for the machine's store, ready for `store = daemon`
   nix-daemon.enable = true;
 
+  # every signed-in user may create symlinks without elevating, e.g. `nix build`'s result links
+  # (as the daemon's allowedUsers default). Chosen over Developer Mode, which allows this too but
+  # also sideloading unsigned app packages
+  userRights.SeCreateSymbolicLinkPrivilege = [ "*" ];
+
   # off for build speed, for now: Defender scans every file and program a build touches
   defender.realtime = false;
 

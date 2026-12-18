@@ -4,7 +4,7 @@
   inputs = {
     # `impure.office`: Office by Click-to-Run, unpinned
     wfvm = {
-      url = "github:obsidiansystems/wfvm/repkgs";
+      url = "github:obsidiansystems/wfvm/symlink-privilege";
       # one repkgs for WFVM, the plugin and the packages here, so they are one build. As a
       # flake (WFVM takes it as a plain source), for the plugin's `dev`, which follows
       # `repkgs/nixpkgs`
