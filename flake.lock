@@ -54,11 +54,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1797582238,
-        "narHash": "sha256-vPxrNZ2QvVX8K2IUKVedBcEah0prQUTBAEcC7mHbVQU=",
+        "lastModified": 1797584862,
+        "narHash": "sha256-bIlOMbFWx1StbHvO8AN5zMncBWg72BY0KZyrtodPF6g=",
         "owner": "obsidiansystems",
         "repo": "spreadsheet-python-gpu-plugin",
-        "rev": "705102d7a6c5d7bfd5cb6e1baf71a1d526db3e4a",
+        "rev": "2c3df52ddb981f67e3b213b8de41baf3dc05fdee",
         "type": "github"
       },
       "original": {
