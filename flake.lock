@@ -74,11 +74,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1797580541,
-        "narHash": "sha256-NoSEIBaY78R+kylwlSzOHfW/hATB/Wxjs6Rg0ZnwSco=",
+        "lastModified": 1797619349,
+        "narHash": "sha256-8PDGQ+nKnUZaL8e2OrrnorvTmg5W8W0zdWVXq9KOH2o=",
         "owner": "obsidiansystems",
         "repo": "wfvm",
-        "rev": "05d35ffbcb25e6cf5e0863ae468c9282368ebf88",
+        "rev": "0a031e344da0e6b5e792a1388520fb50ebdce837",
         "type": "github"
       },
       "original": {
