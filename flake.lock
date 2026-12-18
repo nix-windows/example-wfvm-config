@@ -21,11 +21,11 @@
         "nixpkgs": "nixpkgs"
       },
       "locked": {
-        "lastModified": 1797596479,
-        "narHash": "sha256-+hQuz/TqIGdcF5wqqCcA28UW1XbjsCGtzPc7a8BFhSM=",
+        "lastModified": 1797611561,
+        "narHash": "sha256-o7X/l7qL7fUYuVNZuFK8/V+qDEYOZTJoT6gNU6yZqxg=",
         "owner": "obsidiansystems",
         "repo": "repkgs",
-        "rev": "4c5683c7734dc42735339dcc02f1032ea25e0e10",
+        "rev": "51150960068f1c9bb8bc523baaf26b7a25cd859c",
         "type": "github"
       },
       "original": {
@@ -54,11 +54,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1797584862,
-        "narHash": "sha256-bIlOMbFWx1StbHvO8AN5zMncBWg72BY0KZyrtodPF6g=",
+        "lastModified": 1797611742,
+        "narHash": "sha256-KAOd7KvAJB5TiafcqHIn8G1oRcN30lhjkpNGAvzsDC4=",
         "owner": "obsidiansystems",
         "repo": "spreadsheet-python-gpu-plugin",
-        "rev": "2c3df52ddb981f67e3b213b8de41baf3dc05fdee",
+        "rev": "61caef19aedb2c96dbfbe249eaf6876cfa78804c",
         "type": "github"
       },
       "original": {
