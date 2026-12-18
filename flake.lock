@@ -57,7 +57,7 @@
       },
       "original": {
         "owner": "obsidiansystems",
-        "ref": "daemon-priority",
+        "ref": "repkgs",
         "repo": "wfvm",
         "type": "github"
       }

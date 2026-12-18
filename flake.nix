@@ -3,7 +3,7 @@
 
   inputs = {
     # `impure.office`: Office by Click-to-Run, unpinned
-    wfvm.url = "github:obsidiansystems/wfvm/daemon-priority";
+    wfvm.url = "github:obsidiansystems/wfvm/repkgs";
     # WFVM's repkgs, so layers and packages here are one build
     repkgs.follows = "wfvm/repkgs";
     # RDP logon with SSH keys (an LSA security package and a credential provider)
