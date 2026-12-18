@@ -75,6 +75,8 @@ wfvm.system (withRdpPubkey {
       AppsUseLightTheme = 0;
       SystemUsesLightTheme = 0;
     };
+    # Office (Excel) follows Windows' theme: 6 is "Use system setting"
+    registry."Software\\Microsoft\\Office\\16.0\\Common"."UI Theme" = 6;
   };
 
   # the compile cache every repkgs build uses, from boot on
