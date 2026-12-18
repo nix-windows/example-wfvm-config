@@ -2,8 +2,8 @@
   description = "WFVM configuration of the shared Windows machine on EC2";
 
   inputs = {
-    # per-user registry values (dark mode), on list-valued ones (REG_MULTI_SZ, for rdp-pubkey)
-    wfvm.url = "github:obsidiansystems/wfvm/repkgs";
+    # `impure.office`: Office by Click-to-Run, unpinned
+    wfvm.url = "github:obsidiansystems/wfvm/office";
     # WFVM's repkgs, so layers and packages here are one build
     repkgs.follows = "wfvm/repkgs";
     # RDP logon with SSH keys (an LSA security package and a credential provider)

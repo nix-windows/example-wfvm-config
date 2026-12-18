@@ -110,6 +110,16 @@ wfvm.system (withRdpPubkey {
     args = [ "-service" ];
   };
 
+  # Office Home & Business 2024 (Word, Excel, PowerPoint, Outlook, OneNote), on the Current
+  # channel and updating itself, as it was installed here by hand. Lower quality than the rest:
+  # Microsoft's Click-to-Run installs whatever Microsoft serves, run only where it is not installed
+  # yet (WFVM's README, "Impure settings"). Signing in to activate it stays by hand
+  impure.office = {
+    products = [ "HomeBusiness2024Retail" ];
+    languages = [ "en-us" ];
+    channel = "Current";
+  };
+
   # NVIDIA's data-center GPU driver, for GPU support. Installed on a matching GPU when there is
   # one, only staged in the driver store otherwise
   drivers = [ repkgs.nvidia-driver ];
