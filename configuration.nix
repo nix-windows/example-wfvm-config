@@ -70,6 +70,11 @@ wfvm.system (withRdpPubkey {
     admin = true;
     keys = githubKeys "Ericson2314" "0x0iq5p8w9caki1vz22sp0hymhid8hmmmm66i8z6laacd4hj2dqw";
     packages = [ ];
+    # dark mode, for apps and for Windows itself (taskbar, Start)
+    registry."Software\\Microsoft\\Windows\\CurrentVersion\\Themes\\Personalize" = {
+      AppsUseLightTheme = 0;
+      SystemUsesLightTheme = 0;
+    };
   };
 
   # the compile cache every repkgs build uses, from boot on

@@ -48,16 +48,16 @@
         "repkgs": "repkgs"
       },
       "locked": {
-        "lastModified": 1797550246,
-        "narHash": "sha256-4X/7EffXuvMQxQRaVdjNJs0h/IP4sxip67LpaWX66Tk=",
+        "lastModified": 1797578874,
+        "narHash": "sha256-rhYhbLMJLcvduX+edaU2990K05GoPLd+6G35kN5k5Jo=",
         "owner": "obsidiansystems",
         "repo": "wfvm",
-        "rev": "02580c42a76db1289e1d9ee13f162eaafe7f47e9",
+        "rev": "f3b8064d38ac7d5ba79cc8d6171c2d345bd8fa13",
         "type": "github"
       },
       "original": {
         "owner": "obsidiansystems",
-        "ref": "registry-multistring",
+        "ref": "user-registry",
         "repo": "wfvm",
         "type": "github"
       }
