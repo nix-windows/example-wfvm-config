@@ -14,25 +14,36 @@
   };
 
   outputs =
-    { wfvm, repkgs, rdp-pubkey, ... }:
+    {
+      wfvm,
+      repkgs,
+      rdp-pubkey,
+      ...
+    }:
     let
       # WFVM's own outputs are for its Linux VM tooling; in situ it runs on Windows
       system = "x86_64-windows";
       # rdp-pubkey, out of repkgs' tree
-      rdppk = (import repkgs { inherit system; packages.rdp-pubkey = "${rdp-pubkey}/nix"; }).rdp-pubkey;
+      rdppk =
+        (import repkgs {
+          inherit system;
+          packages.rdp-pubkey = "${rdp-pubkey}/nix";
+        }).rdp-pubkey;
     in
     {
-      packages.${system}.default = import ./configuration.nix {
-        wfvm = import "${wfvm}/wfvm" { inherit repkgs system; };
-        repkgs = import repkgs { inherit system; };
-        # the packages that build for the msvc ABI only, from Visual Studio projects
-        repkgs-msvc = import repkgs {
-          inherit system;
-          platform = "x86_64-windows-msvc";
+      packages.${system} = {
+        default = import ./configuration.nix {
+          wfvm = import "${wfvm}/wfvm" { inherit repkgs system; };
+          repkgs = import repkgs { inherit system; };
+          # the packages that build for the msvc ABI only, from Visual Studio projects
+          repkgs-msvc = import repkgs {
+            inherit system;
+            platform = "x86_64-windows-msvc";
+          };
+          rdp-pubkey = import "${rdp-pubkey}/nix/wfvm.nix";
+          rdp-pubkey-package = rdppk;
         };
-        rdp-pubkey = import "${rdp-pubkey}/nix/wfvm.nix";
-        rdp-pubkey-package = rdppk;
+        rdp-pubkey = rdppk;
       };
-      packages.${system}.rdp-pubkey = rdppk;
     };
 }
