@@ -8,7 +8,6 @@
 {
   wfvm,
   repkgs,
-  repkgs-msvc,
   spreadsheet-torch-xll,
 }:
 
@@ -93,24 +92,15 @@ wfvm.system {
   # off for build speed, for now: Defender scans every file and program a build touches
   defender.realtime = false;
 
-  # administrators elevate without a prompt; local administrators' network logons filtered; no
-  # Ctrl+Alt+Del at the logon screen, which a VNC viewer's own desktop would take for itself
+  # administrators elevate without a prompt; local administrators' network logons filtered
   registry."HKLM:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\System" = {
     ConsentPromptBehaviorAdmin = 0;
     LocalAccountTokenFilterPolicy = 0;
-    DisableCAD = 1;
   };
 
   # repkgs' sshd on port 22, in place of Windows' own (stopped and disabled, not removed)
   disabledServices = [ "sshd" ];
   sshd.enable = true;
-
-  # TightVNC on the console session, listening on 127.0.0.1:5900 only and without a VNC password:
-  # it is reached through SSH (`ssh -L 5900:localhost:5900 ...`), so SSH keys are what let one in
-  services.tightvnc = {
-    program = "${repkgs-msvc.tightvnc}\\bin\\tvnserver.exe";
-    args = [ "-service" ];
-  };
 
   # Office Home & Business 2024 (Word, Excel, PowerPoint, Outlook, OneNote), on the Current
   # channel and updating itself, as it was installed here by hand. Lower quality than the rest:
@@ -137,12 +127,4 @@ wfvm.system {
   # PowerShell, not cmd.exe, for SSH sessions
   registry."HKLM:\\SOFTWARE\\OpenSSH".DefaultShell =
     "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe";
-
-  registry."HKLM:\\SOFTWARE\\TightVNC\\Server" = {
-    LoopbackOnly = 1;
-    AllowLoopback = 1;
-    RfbPort = 5900;
-    AcceptHttpConnections = 0;
-    UseVncAuthentication = 0;
-  };
 }

@@ -183,16 +183,27 @@ still works, but builds from repkgs' seed, which takes hours. A machine only mat
 when everything in its store came from the cache: one that has already built some derivations
 itself resolves later ones differently, and builds the rest too.
 
-## Seeing the desktop (VNC)
+## Seeing the desktop (RDP, with SSH keys)
 
-TightVNC serves the console on `127.0.0.1:5900` only, with no VNC password: SSH is the way in.
+Remote Desktop logs on with the same SSH keys as SSH, the ones from GitHub: no Windows password
+exists to type, set or leak. Network Level Authentication stays on; the key proves itself
+inside it. That is [rdp-pubkey](https://github.com/nix-windows/rdp-pubkey), a security package
+and credential provider of our own, built natively on Windows by repkgs and switched on here
+with one line, `rdp-pubkey.enable = true;`. It is a prototype: read its README's warnings.
+
+Port 3389 is not open to the outside, so go through SSH. From Linux, with FreeRDP and
+rdp-pubkey's client (`rdp-pubkey-connect`, and the SSPI module `librdppk_sspi.so` it gives
+FreeRDP; see rdp-pubkey's README), the key in ssh-agent:
 
 ```sh
-# 127.0.0.1, not localhost: it listens on IPv4 only
-ssh -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -N -L 5900:127.0.0.1:5900 <user>@<host>
-nix run nixpkgs#tigervnc -- localhost:5900        # or any VNC viewer
+ssh -N -L 13389:localhost:3389 <user>@<host> &
+RDPPK_RESTRICTED_ADMIN=1 rdp-pubkey-connect <user>@localhost:13389 -H <computer name> -k ~/.ssh/id_ed25519.pub
 ```
 
-A fresh machine's console is at the logon screen, and logging on there needs a Windows password,
-which accounts here don't have; set one over SSH first (`net user <user> <password>`). Then, say,
-run `quake`; its config and saves go to `%APPDATA%\chocolate-quake`.
+`-H` is the machine's own (NetBIOS) computer name, which the logon is bound to (`hostname`
+on it). `RDPPK_RESTRICTED_ADMIN=1` is for administrators: the session is logged on from the
+NLA logon itself (Restricted Admin), and no credential is sent along at all. The key must be
+ed25519 or ECDSA (or a security key's), not RSA. Security packages load at boot, so a machine
+needs a reboot after the activation that first enables it.
+
+Then, say, run `quake`; its config and saves go to `%APPDATA%\chocolate-quake`.
