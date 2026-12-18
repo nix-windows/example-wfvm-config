@@ -9,6 +9,8 @@
   wfvm,
   repkgs,
   repkgs-msvc,
+  rdp-pubkey,
+  rdp-pubkey-package,
 }:
 
 let
@@ -26,9 +28,9 @@ let
         )
       )
     );
-  # RDP logon with the same SSH keys (rdp-pubkey, ./rdp-pubkey.nix): registry and files to merge in
-  rdp-pubkey-config = import ./rdp-pubkey.nix {
-    rdp-pubkey = repkgs.rdp-pubkey;
+  # RDP logon with the same SSH keys (github:nix-windows/rdp-pubkey): registry and files to merge in
+  rdp-pubkey-config = rdp-pubkey {
+    rdp-pubkey = rdp-pubkey-package;
     users.jcericson = builtins.concatStringsSep "" (
       map (k: k + "\n") (githubKeys "Ericson2314" "0x0iq5p8w9caki1vz22sp0hymhid8hmmmm66i8z6laacd4hj2dqw")
     );
