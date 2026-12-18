@@ -9,8 +9,6 @@
   wfvm,
   repkgs,
   repkgs-msvc,
-  rdp-pubkey,
-  rdp-pubkey-package,
 }:
 
 let
@@ -28,9 +26,9 @@ let
         )
       )
     );
-  # RDP logon with the same SSH keys (github:nix-windows/rdp-pubkey): registry and files to merge in
-  rdp-pubkey-config = rdp-pubkey {
-    rdp-pubkey = rdp-pubkey-package;
+  # RDP logon with the same SSH keys (rdp-pubkey, ./rdp-pubkey.nix): registry and files to merge in
+  rdp-pubkey-config = import ./rdp-pubkey.nix {
+    rdp-pubkey = repkgs.rdp-pubkey;
     users.jcericson = builtins.concatStringsSep "" (
       map (k: k + "\n") (githubKeys "Ericson2314" "0x0iq5p8w9caki1vz22sp0hymhid8hmmmm66i8z6laacd4hj2dqw")
     );
@@ -77,6 +75,9 @@ wfvm.system (withRdpPubkey {
     };
     # Office (Excel) follows Windows' theme: 6 is "Use system setting"
     registry."Software\\Microsoft\\Office\\16.0\\Common"."UI Theme" = 6;
+    # Excel's "Trust access to the VBA project object model": xlwings writes its worksheet
+    # functions' VBA wrappers into a workbook through it
+    registry."Software\\Microsoft\\Office\\16.0\\Excel\\Security".AccessVBOM = 1;
   };
 
   # the compile cache every repkgs build uses, from boot on
