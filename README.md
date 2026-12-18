@@ -185,7 +185,7 @@ itself resolves later ones differently, and builds the rest too.
 
 ## Seeing the desktop (RDP, with SSH keys)
 
-Remote Desktop logs on with the same SSH keys as SSH, the ones from GitHub: no Windows password
+Remote Desktop logs on with the same SSH keys as SSH: no Windows password
 exists to type, set or leak. Network Level Authentication stays on; the key proves itself
 inside it. That is [rdp-pubkey](https://github.com/nix-windows/rdp-pubkey), a security package
 and credential provider of our own, built natively on Windows by repkgs and switched on here
