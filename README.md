@@ -191,6 +191,16 @@ inside it. That is [rdp-pubkey](https://github.com/nix-windows/rdp-pubkey), a se
 and credential provider of our own, built natively on Windows by repkgs and switched on here
 with one line, `rdp-pubkey.enable = true;`. It is a prototype: read its README's warnings.
 
+Stock Windows can't do this: on a machine of its own, Remote Desktop takes a password.
+Key- or certificate-based logon (smart cards, Windows Hello for Business, FIDO2 keys) needs an
+identity infrastructure: Active Directory with a certificate authority, or Microsoft Entra ID.
+
+We use the power of declarative configuration with Nix to work around this: rdp-pubkey plugs
+into Windows' own logon machinery (an LSA security package and a credential provider, which
+Windows loads from wherever the registry says), and WFVM declares all of it, the package
+registered in LSA, the credential provider, the authorized keys and NLA, from that one line,
+reproducibly, like every other setting here.
+
 Port 3389 is not open to the outside, so go through SSH. From Linux, with FreeRDP and
 rdp-pubkey's client (`rdp-pubkey-connect`, and the SSPI module `librdppk_sspi.so` it gives
 FreeRDP; see rdp-pubkey's README), the key in ssh-agent:
