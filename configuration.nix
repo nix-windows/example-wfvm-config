@@ -9,8 +9,6 @@
   wfvm,
   repkgs,
   repkgs-msvc,
-  rdp-pubkey,
-  rdp-pubkey-package,
 }:
 
 let
@@ -28,22 +26,8 @@ let
         )
       )
     );
-  # RDP logon with the same SSH keys (github:nix-windows/rdp-pubkey): registry and files to merge in
-  rdp-pubkey-config = rdp-pubkey {
-    rdp-pubkey = rdp-pubkey-package;
-    users.jcericson = builtins.concatStringsSep "" (
-      map (k: k + "\n") (githubKeys "Ericson2314" "0x0iq5p8w9caki1vz22sp0hymhid8hmmmm66i8z6laacd4hj2dqw")
-    );
-  };
-  withRdpPubkey =
-    cfg:
-    cfg
-    // {
-      registry = (cfg.registry or { }) // rdp-pubkey-config.registry;
-      files = (cfg.files or { }) // rdp-pubkey-config.files;
-    };
 in
-wfvm.system (withRdpPubkey {
+wfvm.system {
 
   # what repkgs needs of Nix, and profiles in Nix's state directory, as on Unix with XDG base
   # directories, rather than ~\.nix-profile
@@ -88,6 +72,9 @@ wfvm.system (withRdpPubkey {
     # functions' VBA wrappers into a workbook through it
     registry."Software\\Microsoft\\Office\\16.0\\Excel\\Security".AccessVBOM = 1;
   };
+
+  # RDP logons with the same SSH keys (github:nix-windows/rdp-pubkey)
+  rdp-pubkey.enable = true;
 
   # the compile cache every repkgs build uses, from boot on
   jigd.enable = true;
@@ -150,4 +137,4 @@ wfvm.system (withRdpPubkey {
     AcceptHttpConnections = 0;
     UseVncAuthentication = 0;
   };
-})
+}

@@ -1,21 +1,5 @@
 {
   "nodes": {
-    "rdp-pubkey": {
-      "flake": false,
-      "locked": {
-        "lastModified": 1797551611,
-        "narHash": "sha256-j69Q7alsZKCbsCUkccu2yAsiaHGc9eAzDE+jiOXDR88=",
-        "owner": "nix-windows",
-        "repo": "rdp-pubkey",
-        "rev": "60a5057e5d1231d216d4a47f962a0dde0385b433",
-        "type": "github"
-      },
-      "original": {
-        "owner": "nix-windows",
-        "repo": "rdp-pubkey",
-        "type": "github"
-      }
-    },
     "repkgs": {
       "flake": false,
       "locked": {
@@ -35,7 +19,6 @@
     },
     "root": {
       "inputs": {
-        "rdp-pubkey": "rdp-pubkey",
         "repkgs": [
           "wfvm",
           "repkgs"
